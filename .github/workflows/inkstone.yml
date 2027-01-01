@@ -26,7 +26,7 @@ jobs:
           test ! -e "$APP"
           brew install --cask "$CASK"
           test "$(git -C "$(brew --repository raistlinsha-plus/tap)" rev-parse HEAD)" = "$GITHUB_SHA"
-          brew list --cask --versions "$CASK"
+          brew list --cask --versions inkstone
       - name: Verify the download, signature, notarization and version
         run: |
           image="$(brew --cache --cask "$CASK")"
@@ -39,7 +39,7 @@ jobs:
           plist="$APP/Contents/Info.plist"
           test "$(plutil -extract CFBundleIdentifier raw "$plist")" = local.inkstone.desktop
           version="$(plutil -extract CFBundleShortVersionString raw "$plist")"
-          test "$(brew list --cask --versions "$CASK" | awk '{print $NF}')" = "$version"
+          test "$(brew list --cask --versions inkstone | awk '{print $NF}')" = "$version"
           "$APP/Contents/MacOS/inkstone-cli" --version | grep -F "$version"
       - name: Uninstall and check the application was removed
         run: |
