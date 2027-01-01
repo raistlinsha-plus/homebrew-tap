@@ -45,3 +45,5 @@ jobs:
         run: |
           brew uninstall --cask "$CASK"
           test ! -e "$APP"
+      - name: Audit the cask on a supported macOS runner
+        run: brew audit --cask "$CASK"

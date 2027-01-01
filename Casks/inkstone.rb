@@ -1,6 +1,6 @@
 cask "inkstone" do
-  version "4.9.4"
-  sha256 "1b39fa9487b3fd67b8d5ff9b3632d8d039da516e908daf2da424ca1072c0971a"
+  version "4.9.6"
+  sha256 "618be5b3d7cf8c59ec656895259bf774fec5e4dc519723c215c56ef81fd382c2"
 
   url "https://github.com/raistlinsha-plus/inkstone/releases/download/v#{version}/Inkstone-v#{version}-macos-arm64-notarized.dmg"
   name "Inkstone"
