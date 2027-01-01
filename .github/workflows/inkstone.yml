@@ -1,0 +1,47 @@
+name: Test Inkstone cask
+on:
+  push:
+    branches: [main]
+    paths:
+      - Casks/inkstone.rb
+      - .github/workflows/inkstone.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: macos-15
+    timeout-minutes: 15
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_ANALYTICS: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+      CASK: raistlinsha-plus/tap/inkstone
+      APP: /Applications/Inkstone.app
+    steps:
+      - name: Install from the public tap on Apple Silicon
+        run: |
+          test "$(uname -m)" = arm64
+          test ! -e "$APP"
+          brew install --cask "$CASK"
+          test "$(git -C "$(brew --repository raistlinsha-plus/tap)" rev-parse HEAD)" = "$GITHUB_SHA"
+          brew list --cask --versions "$CASK"
+      - name: Verify the download, signature, notarization and version
+        run: |
+          image="$(brew --cache --cask "$CASK")"
+          xcrun stapler validate "$image"
+          spctl --assess --type open --context context:primary-signature --verbose "$image"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          xcrun stapler validate "$APP"
+          spctl --assess --type execute --verbose "$APP"
+          syspolicy_check distribution "$APP"
+          plist="$APP/Contents/Info.plist"
+          test "$(plutil -extract CFBundleIdentifier raw "$plist")" = local.inkstone.desktop
+          version="$(plutil -extract CFBundleShortVersionString raw "$plist")"
+          test "$(brew list --cask --versions "$CASK" | awk '{print $NF}')" = "$version"
+          "$APP/Contents/MacOS/inkstone-cli" --version | grep -F "$version"
+      - name: Uninstall and check the application was removed
+        run: |
+          brew uninstall --cask "$CASK"
+          test ! -e "$APP"
