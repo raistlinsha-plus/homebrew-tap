@@ -41,9 +41,10 @@ jobs:
           version="$(plutil -extract CFBundleShortVersionString raw "$plist")"
           test "$(brew list --cask --versions inkstone | awk '{print $NF}')" = "$version"
           "$APP/Contents/MacOS/inkstone-cli" --version | grep -F "$version"
+      # Audit while Homebrew still trusts this specifically installed cask.
+      - name: Audit the cask on a supported macOS runner
+        run: brew audit --cask "$CASK"
       - name: Uninstall and check the application was removed
         run: |
           brew uninstall --cask "$CASK"
           test ! -e "$APP"
-      - name: Audit the cask on a supported macOS runner
-        run: brew audit --cask "$CASK"
